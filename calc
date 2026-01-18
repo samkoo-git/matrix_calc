@@ -1,0 +1,162 @@
+def det(matice):
+    n = len(matice)
+    if n == 1:
+        return matice[0][0]
+    elif n == 2:
+        return matice[0][0] * matice[1][1] - matice[0][1] * matice[1][0]
+
+    determinant = 0
+    for j in range(n):
+        minor = vytvor_minor(matice, 0, j)
+        kofaktor = ((-1) ** j) * matice[0][j] * det(minor)
+        determinant += kofaktor
+    return determinant
+
+
+def vytvor_minor(matice, vynechat_radek, vynechat_sloupec):
+    n = len(matice)
+    minor = []
+    for i in range(n):
+        if i == vynechat_radek:
+            continue
+        novy_radek = []
+        for j in range(n):
+            if j == vynechat_sloupec:
+                continue
+            novy_radek.append(matice[i][j])
+        minor.append(novy_radek)
+    return minor
+
+
+def get_mat():
+    x_delka = int(input("Počet sloupců: "))
+    y_delka = int(input("Počet řádků: "))
+
+    if x_delka != y_delka:
+        print("POZOR: Pro výpočet determinantu musí být matice čtvercová!")
+        print("Zadal jsi " + str(y_delka) + "×" + str(x_delka) + ", ale obě čísla musí být stejná.")
+
+    matice_1 = []
+    for i in range(y_delka):
+        while True:
+            print("Řádek číslo " + str(i + 1) + ": ", end="")
+            radek = [int(x) for x in input().split()]
+
+            if len(radek) == x_delka:
+                matice_1.append(radek)
+                break
+            else:
+                print("Špatný počet členů! Zadal jsi " + str(len(radek)) + ", potřebuji " + str(x_delka) + ". Zkus znovu.")
+
+    return matice_1
+
+
+def soucet(mat1, mat2):
+    n = len(mat1)
+    m = len(mat1[0])
+
+    if n != len(mat2) or m != len(mat2[0]):
+        print("Matice nemají stejné rozměry!")
+        return None
+
+    new_met = []
+    for i in range(n):
+        radek = []
+        for j in range(m):
+            radek.append(mat1[i][j] + mat2[i][j])
+        new_met.append(radek)
+
+    return new_met
+
+
+def hodnost(matice):
+    m = [radek[:] for radek in matice]
+    radky = len(m)
+    sloupce = len(m[0]) if radky > 0 else 0
+    hodn = 0
+
+    for sloupec in range(sloupce):
+        pivot_radek = None
+        for radek in range(hodn, radky):
+            if m[radek][sloupec] != 0:
+                pivot_radek = radek
+                break
+
+        if pivot_radek is None:
+            continue
+
+        m[hodn], m[pivot_radek] = m[pivot_radek], m[hodn]
+
+        for radek in range(hodn + 1, radky):
+            if m[radek][sloupec] != 0:
+                nasobitel = m[radek][sloupec] / m[hodn][sloupec]
+                for j in range(sloupce):
+                    m[radek][j] -= nasobitel * m[hodn][j]
+
+        hodn += 1
+
+    return hodn
+
+
+
+
+
+
+
+
+print("=== KALKULAČKA MATIC ===")
+print()
+
+akce = ["1: Sčítání", "2: Determinant", "3: Hodnost"]
+for i in range(len(akce)):
+    print(akce[i])
+
+print()
+which_ac = int(input("Která akce(1,2,3): "))
+
+if which_ac == 1:
+    print("--- součet matic ---")
+    print( "matice 1")
+    matr1 = get_mat()
+    print("")
+    print("matice 2")
+    matr2 = get_mat()
+    print("")
+    print("Zadaná matice:1")
+    for i in range(len(matr1)):
+        print(matr1[i])
+    print("Zadaná matice:2")
+    for i in range(len(matr2)):
+        print(matr2[i])
+    souc = soucet(matr1,matr2)
+    print("součet je ")
+    for i in range(len(matr1)):
+        print(souc[i])
+
+
+
+elif which_ac == 2:
+    print("--- Výpočet determinantu ---")
+    matr = get_mat()
+
+    print("Zadaná matice:")
+    for radek in matr:
+        print(radek)
+
+    vysledek = det(matr)
+    print("Determinant matice je: ",vysledek)
+
+
+elif which_ac == 3:
+    print("--- Výpočet hodnosti ---")
+    matr = get_mat()
+
+    print("Zadaná matice:")
+    for radek in matr:
+        print(radek)
+
+    vysledek = hodnost(matr)
+    print("Hodnost matice je: " + str(vysledek))
+
+else:
+    print("Neplatná volba!")
